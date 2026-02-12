@@ -1,0 +1,496 @@
+# Implementation Plan: Kod-Guru Socratic Debugger
+
+## Overview
+
+This implementation plan breaks down the Kod-Guru platform into incremental, testable tasks. The platform will be built using Python (FastAPI) for the backend, TypeScript (React) for the frontend, and TypeScript for editor extensions.
+
+## Tasks
+
+- [ ] 1. Set up project structure and core infrastructure
+  - Create backend directory structure (Python/FastAPI)
+  - Create frontend directory structure (React/TypeScript)
+  - Set up AWS infrastructure configuration (Lambda, API Gateway, DynamoDB)
+  - Configure AWS Bedrock and Textract access
+  - Set up testing frameworks (pytest for Python, Jest for TypeScript)
+  - _Requirements: All_
+
+- [ ] 2. Implement core session management
+  - [ ] 2.1 Create DynamoDB session table schema
+    - Define kod-guru-sessions table with TTL
+    - _Requirements: 5.1, 5.5_
+  - [ ] 2.2 Implement SessionManager class (Python)
+    - Write create_session, get_session, update_hint_stage, mark_complete methods
+    - _Requirements: 5.1, 5.2, 5.3, 5.4_
+  - [ ]\* 2.3 Write property tests for SessionManager
+    - **Property 10: Unique Session Creation**
+    - **Property 11: Session TTL**
+    - **Property 9: Session State Management**
+    - **Validates: Requirements 5.1, 5.2, 5.3, 5.4, 5.5**
+
+- [ ] 3. Implement Analysis Engine with dual mode support
+  - [ ] 3.1 Create Analysis Engine class (Python)
+    - Implement analyze_code method with mode parameter ('debug' or 'learn')
+    - Implement \_build_analysis_prompt for both modes
+    - Implement \_call_bedrock with retry logic
+    - _Requirements: 2.1, 2.2, 2.3, 2.4, 2.5, 2.6, 13.1, 13.2_
+  - [ ]\* 3.2 Write property tests for Analysis Engine
+    - **Property 5: Bedrock API Invocation**
+    - **Property 6: Bug Analysis Structure**
+    - **Property 29: Learning Mode Activation**
+    - **Property 30: Learning Mode Analysis Content**
+    - **Property 15: API Retry Logic**
+    - **Validates: Requirements 2.1, 2.2, 2.4, 2.5, 6.2, 13.1, 13.2**
+
+- [ ] 4. Implement Prerequisite Analyzer
+  - [ ] 4.1 Create PrerequisiteAnalyzer class (Python)
+    - Implement identify_prerequisites method
+    - Implement \_call_bedrock_for_prerequisites
+    - _Requirements: 3.2_
+  - [ ]\* 4.2 Write property tests for Prerequisite Analyzer
+    - **Property 31: Prerequisite Identification**
+    - **Validates: Requirements 3.2**
+
+- [ ] 5. Implement Hint Generator with prerequisites
+  - [ ] 5.1 Create HintGenerator class (Python)
+    - Implement generate_hint method with prerequisites parameter
+    - Implement \_generate_stage1_hint, \_generate_stage2_hint, \_generate_stage3_hint
+    - Ensure hints include prerequisite concepts
+    - _Requirements: 3.1, 3.3, 3.4, 3.5, 3.7, 3.8, 13.3, 13.4_
+  - [ ]\* 5.2 Write property tests for Hint Generator
+    - **Property 7: Progressive Hint Specificity**
+    - **Property 8: Hint Stage Enforcement**
+    - **Property 32: Prerequisites in Hints**
+    - **Property 43: Learning Mode Hint Content**
+    - **Property 44: Learning Mode Improvement Suggestions**
+    - **Validates: Requirements 3.1, 3.2, 3.3, 3.5, 3.6, 3.7, 3.8, 13.3, 13.4**
+
+- [ ] 6. Checkpoint - Core analysis pipeline complete
+  - Ensure all tests pass, ask the user if questions arise.
+
+- [ ] 7. Implement Concept Card Generator
+  - [ ] 7.1 Create ConceptCardGenerator class (Python)
+    - Implement generate_card method with prerequisites
+    - Implement \_build_card_prompt
+    - Add caching for generated cards
+    - _Requirements: 4.1, 4.2, 4.3, 4.5, 4.6, 13.5_
+  - [ ]\* 7.2 Write property tests for Concept Card Generator
+    - **Property 12: Concept Card Completeness**
+    - **Property 13: Concept Card Triggering**
+    - **Property 33: Prerequisites in Concept Cards**
+    - **Property 45: Learning Mode Concept Cards**
+    - **Validates: Requirements 4.1, 4.2, 4.5, 13.5**
+
+- [ ] 8. Implement Image Parser with OCR
+  - [ ] 8.1 Create ImageParser class (Python)
+    - Implement parse_image method
+    - Implement \_call_textract for AWS Textract integration
+    - Implement \_detect_language for code language detection
+    - _Requirements: 1.4, 12.2, 12.3, 12.6, 12.7_
+  - [ ]\* 8.2 Write property tests for Image Parser
+    - **Property 28: Image Code Extraction**
+    - **Property 39: Image Format Support**
+    - **Property 41: Empty Extraction Validation**
+    - **Property 42: OCR Service Usage**
+    - **Validates: Requirements 1.4, 12.2, 12.3, 12.6, 12.7**
+
+- [ ] 9. Implement Practice Problem Generator
+  - [ ] 9.1 Create PracticeProblemGenerator class (Python)
+    - Implement generate_problem method
+    - Implement adjust_difficulty method
+    - Implement \_build_problem_prompt
+    - _Requirements: 14.1, 14.2, 14.4, 14.5, 14.6_
+  - [ ] 9.2 Create DynamoDB practice problems table
+    - Define kod-guru-practice-problems table schema
+    - _Requirements: 14.1_
+  - [ ]\* 9.3 Write property tests for Practice Problem Generator
+    - **Property 47: Practice Problem Generation on Completion**
+    - **Property 48: Difficulty Progression on Success**
+    - **Property 50: Concept Consistency in Practice Problems**
+    - **Property 52: Difficulty Reduction on Failure**
+    - **Validates: Requirements 14.1, 14.2, 14.4, 14.6**
+
+- [ ] 10. Implement Learning Plan Generator
+  - [ ] 10.1 Create LearningPlanGenerator class (Python)
+    - Implement generate_plan method
+    - Implement recommend_materials method
+    - Implement schedule_tests method for DSA-focused plans
+    - Implement \_build_plan_prompt
+    - _Requirements: 15.2, 15.3, 15.4, 15.5, 15.8_
+  - [ ] 10.2 Create DynamoDB learning plans table
+    - Define kod-guru-learning-plans table schema with GSI on user_id
+    - _Requirements: 15.2_
+  - [ ]\* 10.3 Write property tests for Learning Plan Generator
+    - **Property 53: Learning Plan Generation**
+    - **Property 54: Learning Material Recommendations**
+    - **Property 55: Progressive Practice Problems in Plans**
+    - **Property 56: DSA Test Scheduling**
+    - **Property 59: Learning Plan Regeneration**
+    - **Validates: Requirements 15.2, 15.3, 15.4, 15.5, 15.8**
+
+- [ ] 11. Implement Progress Tracker
+  - [ ] 11.1 Create ProgressTracker class (Python)
+    - Implement record_session_completion method
+    - Implement record_practice_problem method
+    - Implement update_milestone_progress method
+    - Implement get_user_stats method
+    - _Requirements: 14.3, 15.6, 15.7_
+  - [ ] 11.2 Create DynamoDB user progress table
+    - Define kod-guru-user-progress table schema
+    - _Requirements: 14.3, 15.6_
+  - [ ]\* 11.3 Write property tests for Progress Tracker
+    - **Property 49: Practice Progress Tracking**
+    - **Property 57: Learning Plan Progress Tracking**
+    - **Property 58: Milestone Completion Feedback**
+    - **Validates: Requirements 14.3, 15.6, 15.7**
+
+- [ ] 12. Implement Review Scheduler for spaced repetition
+  - [ ] 12.1 Create ReviewScheduler class (Python)
+    - Implement schedule_weekly_review method
+    - Implement get_concepts_for_review method
+    - Implement update_retention_score method
+    - Implement send_review_reminder method
+    - _Requirements: 16.1, 16.2, 16.3, 16.4, 16.5, 16.6, 16.7_
+  - [ ] 12.2 Create DynamoDB weekly reviews table
+    - Define kod-guru-weekly-reviews table schema with GSI on user_id
+    - _Requirements: 16.1_
+  - [ ]\* 12.3 Write property tests for Review Scheduler
+    - **Property 60: Weekly Review Scheduling**
+    - **Property 61: Time-Based Review Inclusion**
+    - **Property 62: Review Problem Coverage**
+    - **Property 63: Struggling Concept Prioritization**
+    - **Property 64: Retention Score Updates**
+    - **Property 66: Low-Performance Concept Tracking**
+    - **Validates: Requirements 16.1, 16.2, 16.3, 16.4, 16.5, 16.7**
+
+- [ ] 13. Checkpoint - All backend components complete
+  - Ensure all tests pass, ask the user if questions arise.
+
+- [ ] 14. Implement FastAPI REST API endpoints
+  - [ ] 14.1 Create session endpoints
+    - POST /api/sessions (create session with mode)
+    - GET /api/sessions/{session_id}/hints (get hint by stage)
+    - POST /api/sessions/{session_id}/complete (mark complete)
+    - GET /api/sessions/{session_id}/concept-card (get concept card)
+    - _Requirements: 9.1, 9.2, 9.3, 9.4_
+  - [ ] 14.2 Create image parsing endpoint
+    - POST /api/images/parse (upload and extract code from image)
+    - _Requirements: 12.1, 12.2, 12.3, 12.4_
+  - [ ] 14.3 Create practice problem endpoints
+    - POST /api/practice-problems/generate (generate practice problem)
+    - POST /api/practice-problems/{problem_id}/submit (submit solution)
+    - _Requirements: 14.1, 14.2, 14.5_
+  - [ ] 14.4 Create learning plan endpoints
+    - POST /api/learning-plans/create (create learning plan)
+    - GET /api/learning-plans/{plan_id} (get plan and progress)
+    - POST /api/learning-plans/{plan_id}/milestones/{milestone_id}/complete (complete milestone)
+    - _Requirements: 15.2, 15.6, 15.7_
+  - [ ] 14.5 Create user stats endpoint
+    - GET /api/users/{user_id}/stats (get user statistics)
+    - _Requirements: 14.3, 15.6_
+  - [ ] 14.6 Create weekly review endpoints
+    - POST /api/reviews/weekly/schedule (schedule weekly review)
+    - GET /api/reviews/{review_id} (get review session)
+    - POST /api/reviews/{review_id}/complete (complete review)
+    - _Requirements: 16.1, 16.5_
+  - [ ]\* 14.7 Write property tests for API endpoints
+    - **Property 21: API Endpoint Functionality**
+    - **Property 22: API Error Handling**
+    - **Property 23: CORS Headers**
+    - **Property 51: Practice Problem Availability**
+    - **Validates: Requirements 9.1, 9.2, 9.3, 9.4, 9.5, 9.6, 14.5**
+
+- [ ] 15. Implement error handling and validation
+  - [ ] 15.1 Add input validation for all endpoints
+    - Validate code is not empty
+    - Validate difficulty levels (1-10)
+    - Validate performance scores (0.0-1.0)
+    - _Requirements: 1.5, 1.7, 6.3, 12.6_
+  - [ ]\* 15.2 Write property tests for validation
+    - **Property 4: Empty Input Validation**
+    - **Property 16: Error Message Quality**
+    - **Property 25: Input Sanitization**
+    - **Validates: Requirements 1.5, 6.3, 6.5, 10.3**
+
+- [ ] 16. Implement security and authentication
+  - [ ] 16.1 Add API authentication
+    - Implement JWT or API key authentication
+    - _Requirements: 10.4_
+  - [ ] 16.2 Add data encryption for DynamoDB
+    - Configure encryption at rest for all tables
+    - _Requirements: 10.5_
+  - [ ]\* 16.3 Write property tests for security
+    - **Property 26: API Authentication**
+    - **Property 27: Data Encryption**
+    - **Validates: Requirements 10.4, 10.5**
+
+- [ ] 17. Deploy backend to AWS Lambda
+  - [ ] 17.1 Create Lambda deployment package
+    - Package FastAPI app with dependencies
+    - Configure Lambda handler
+    - _Requirements: 7.4_
+  - [ ] 17.2 Set up API Gateway
+    - Configure REST API routes
+    - Set up CORS
+    - _Requirements: 9.6_
+  - [ ] 17.3 Configure AWS services
+    - Set up Bedrock access with Claude 3 Sonnet
+    - Set up Textract access
+    - Configure DynamoDB tables with TTL
+    - _Requirements: 7.1, 7.2, 12.7_
+
+- [ ] 18. Checkpoint - Backend deployed and tested
+  - Ensure all tests pass, ask the user if questions arise.
+
+- [ ] 19. Implement React frontend - Core UI components
+  - [ ] 19.1 Set up responsive design framework
+    - Install and configure Tailwind CSS or Material-UI
+    - Define responsive breakpoints (mobile ≤767px, tablet 768-1023px, desktop ≥1024px)
+    - Create responsive layout container components
+    - _Requirements: 17.1, 17.8_
+  - [ ] 19.2 Create CodeEditor component (TypeScript/React)
+    - Integrate Monaco Editor
+    - Add syntax highlighting
+    - Add language selection
+    - Implement responsive behavior (full editor on desktop, simplified on mobile)
+    - Add mobile-optimized code input with appropriate keyboard
+    - _Requirements: 1.1, 1.2, 1.3, 8.4, 17.5, 17.9_
+  - [ ] 19.3 Create ImageUpload component (TypeScript/React)
+    - Add file upload interface
+    - Add image preview
+    - Add camera capture for mobile devices
+    - Call /api/images/parse endpoint
+    - Populate code editor with extracted text
+    - _Requirements: 12.1, 12.2, 12.4, 17.10_
+  - [ ] 19.4 Create HintDisplay component (TypeScript/React)
+    - Display hints with stage indicators
+    - Show "Next Hint" and "Give Up" buttons
+    - Display prerequisites in hints
+    - Implement responsive layout (side panel on desktop, bottom sheet on mobile)
+    - Add swipe gestures for mobile hint navigation
+    - _Requirements: 8.2, 8.3, 3.3, 17.2, 17.3, 17.4, 17.7_
+  - [ ] 19.5 Create ConceptCard component (TypeScript/React)
+    - Display concept cards in modal (desktop) or bottom sheet (mobile)
+    - Show prerequisites section
+    - Add save/export functionality
+    - Ensure touch-friendly buttons (44x44px minimum)
+    - _Requirements: 4.3, 4.4, 17.6_
+  - [ ]\* 19.6 Write property tests for UI components
+    - **Property 1: Code Formatting Preservation**
+    - **Property 19: UI Component Rendering**
+    - **Property 20: Syntax Highlighting**
+    - **Property 40: Extracted Text Population**
+    - **Property 67: Responsive Layout Adaptation**
+    - **Property 68: Touch Target Sizing**
+    - **Validates: Requirements 1.2, 8.2, 8.3, 8.4, 8.5, 12.4, 17.1, 17.2, 17.3, 17.4, 17.6**
+
+- [ ] 20. Implement React frontend - Practice and Learning features
+  - [ ] 20.1 Create PracticeProblems component (TypeScript/React)
+    - Display practice problem description
+    - Show difficulty level
+    - Provide code editor for solution
+    - Submit solution and show feedback
+    - Implement responsive layout for mobile/tablet
+    - _Requirements: 14.1, 14.2, 14.5, 17.2, 17.3, 17.4_
+  - [ ] 20.2 Create LearningPlanDashboard component (TypeScript/React)
+    - Display learning goal and progress
+    - Show milestones with completion status
+    - Display learning materials
+    - Show scheduled tests
+    - Implement responsive card grid layout
+    - _Requirements: 15.2, 15.3, 15.4, 15.5, 15.6, 17.2, 17.3, 17.4_
+  - [ ] 20.3 Create WeeklyReview component (TypeScript/React)
+    - Display concepts to review
+    - Show retention scores
+    - Present review problems
+    - Submit review completion
+    - Implement responsive layout
+    - _Requirements: 16.3, 16.4, 16.5, 17.2, 17.3, 17.4_
+  - [ ] 20.4 Create ModeSelector component (TypeScript/React)
+    - Toggle between debug and learning mode
+    - Display current mode clearly
+    - Ensure touch-friendly toggle on mobile
+    - _Requirements: 13.6, 17.6_
+  - [ ] 20.5 Create responsive navigation component
+    - Implement hamburger menu for mobile
+    - Tab navigation for tablet
+    - Full navigation bar for desktop
+    - _Requirements: 17.2, 17.3, 17.4, 17.7_
+  - [ ]\* 20.6 Write property tests for practice/learning components
+    - **Property 46: Mode Indication**
+    - **Property 69: Mobile Navigation Functionality**
+    - **Validates: Requirements 13.6, 17.7**
+    - Display learning goal and progress
+    - Show milestones with completion status
+    - Display learning materials
+    - Show scheduled tests
+    - _Requirements: 15.2, 15.3, 15.4, 15.5, 15.6_
+  - [ ] 20.3 Create WeeklyReview component (TypeScript/React)
+    - Display concepts to review
+    - Show retention scores
+    - Present review problems
+    - Submit review completion
+    - _Requirements: 16.3, 16.4, 16.5_
+  - [ ] 20.4 Create ModeSelector component (TypeScript/React)
+    - Toggle between debug and learning mode
+    - Display current mode clearly
+    - _Requirements: 13.6_
+  - [ ]\* 20.5 Write property tests for practice/learning components
+    - **Property 46: Mode Indication**
+    - **Validates: Requirements 13.6**
+
+- [ ] 21. Implement frontend API integration
+  - [ ] 21.1 Create API client service (TypeScript)
+    - Implement methods for all backend endpoints
+    - Add error handling
+    - Add retry logic
+    - _Requirements: 9.1, 9.2, 9.3, 9.4_
+  - [ ] 21.2 Integrate session management
+    - Call POST /api/sessions on code submission
+    - Call GET /api/sessions/{id}/hints for hints
+    - Call GET /api/sessions/{id}/concept-card for cards
+    - _Requirements: 1.1, 1.3, 1.4, 1.6_
+  - [ ] 21.3 Integrate practice and learning features
+    - Call practice problem endpoints
+    - Call learning plan endpoints
+    - Call weekly review endpoints
+    - _Requirements: 14.1, 14.2, 15.2, 16.1_
+
+- [ ] 22. Implement responsive design testing and optimization
+  - [ ] 22.1 Test responsive layouts across devices
+    - Test mobile layout (≤767px) with single-column stacked design
+    - Test tablet layout (768-1023px) with two-column design
+    - Test desktop layout (≥1024px) with multi-column design
+    - Verify no horizontal scrolling on any viewport
+    - _Requirements: 17.1, 17.2, 17.3, 17.4_
+  - [ ] 22.2 Test touch interactions on mobile
+    - Verify all buttons meet 44x44px minimum touch target
+    - Test swipe gestures for hint navigation
+    - Test camera integration for image capture
+    - Verify touch-friendly code editor
+    - _Requirements: 17.5, 17.6, 17.10_
+  - [ ] 22.3 Test mobile navigation
+    - Verify hamburger menu functionality
+    - Test panel toggling on mobile
+    - Verify bottom sheet for concept cards
+    - _Requirements: 17.7_
+  - [ ] 22.4 Optimize performance for mobile devices
+    - Implement lazy loading for images and components
+    - Optimize bundle size for faster mobile loading
+    - Test on actual mobile devices (iOS and Android)
+    - _Requirements: 17.1, 17.9_
+  - [ ]\* 22.5 Write property tests for responsive design
+    - **Property 67: Responsive Layout Adaptation**
+    - **Property 68: Touch Target Sizing**
+    - **Property 69: Mobile Navigation Functionality**
+    - **Validates: Requirements 17.1, 17.2, 17.3, 17.4, 17.6, 17.7**
+
+- [ ] 23. Checkpoint - Frontend complete and integrated
+  - Ensure all tests pass, ask the user if questions arise.
+
+- [ ] 24. Implement Kiro editor extension
+  - [ ] 24.1 Create Kiro extension project (TypeScript)
+    - Set up extension structure
+    - Register "Analyze with Kod-Guru" command
+    - _Requirements: 11.1, 11.3_
+  - [ ] 24.2 Implement code selection and analysis
+    - Capture selected code from editor
+    - Send to backend API
+    - _Requirements: 11.3, 11.4_
+  - [ ] 24.3 Create hint panel in Kiro
+    - Display hints in dedicated panel
+    - Support all hint stages
+    - _Requirements: 11.5, 11.6_
+  - [ ] 24.4 Create concept card view in Kiro
+    - Display concept cards in panel
+    - _Requirements: 11.7_
+  - [ ] 24.5 Implement session persistence
+    - Store session state in extension storage
+    - Maintain state for 24 hours
+    - _Requirements: 11.8, 11.9_
+  - [ ]\* 24.6 Write property tests for Kiro extension
+    - **Property 34: Extension API Integration**
+    - **Property 35: Extension Hint Display**
+    - **Property 36: Extension Stage Support**
+    - **Property 37: Extension Concept Card Display**
+    - **Property 38: Extension Session Persistence**
+    - **Validates: Requirements 11.4, 11.5, 11.6, 11.7, 11.8, 11.9**
+
+- [ ] 25. Implement VS Code extension
+  - [ ] 25.1 Create VS Code extension project (TypeScript)
+    - Set up extension structure
+    - Register "Analyze with Kod-Guru" command
+    - _Requirements: 11.2, 11.3_
+  - [ ] 25.2 Implement code selection and analysis
+    - Capture selected code from editor
+    - Send to backend API
+    - _Requirements: 11.3, 11.4_
+  - [ ] 25.3 Create hint webview in VS Code
+    - Display hints in webview
+    - Support all hint stages
+    - _Requirements: 11.5, 11.6_
+  - [ ] 25.4 Create concept card webview in VS Code
+    - Display concept cards in webview
+    - _Requirements: 11.7_
+  - [ ] 25.5 Implement session persistence
+    - Store session state in workspace storage
+    - Maintain state for 24 hours
+    - _Requirements: 11.8, 11.9_
+  - [ ]\* 25.6 Write property tests for VS Code extension
+    - **Property 34: Extension API Integration**
+    - **Property 35: Extension Hint Display**
+    - **Property 36: Extension Stage Support**
+    - **Property 37: Extension Concept Card Display**
+    - **Property 38: Extension Session Persistence**
+    - **Validates: Requirements 11.4, 11.5, 11.6, 11.7, 11.8, 11.9**
+
+- [ ] 26. Implement logging and monitoring
+  - [ ] 26.1 Set up CloudWatch logging
+    - Log all API interactions
+    - Log session creation and completion
+    - Log practice problem generation
+    - Log learning plan creation
+    - _Requirements: 7.5_
+  - [ ]\* 26.2 Write property tests for logging
+    - **Property 18: API Logging**
+    - **Validates: Requirements 7.5**
+
+- [ ] 27. Implement rate limiting
+  - [ ] 27.1 Add rate limiting to API Gateway
+    - Configure rate limits per user
+    - _Requirements: 7.3_
+  - [ ]\* 27.2 Write property tests for rate limiting
+    - **Property 17: Rate Limiting**
+    - **Validates: Requirements 7.3**
+
+- [ ] 28. Final integration testing
+  - [ ] 28.1 Test end-to-end debug flow
+    - Submit broken code → Get hints → View concept card
+  - [ ] 28.2 Test end-to-end learning flow
+    - Submit working code → Get insights → Create learning plan → Complete milestones
+  - [ ] 28.3 Test practice problem flow
+    - Complete session → Get practice problem → Solve → Get harder problem
+  - [ ] 28.4 Test weekly review flow
+    - Complete concepts → Wait 7 days → Get review → Complete review → Update scores
+  - [ ] 28.5 Test image upload flow
+    - Upload image → Extract code → Analyze
+  - [ ] 28.6 Test extension flows
+    - Select code in Kiro → Analyze → View hints
+    - Select code in VS Code → Analyze → View hints
+  - [ ] 28.7 Test responsive design on real devices
+    - Test on iOS devices (iPhone, iPad)
+    - Test on Android devices (phone, tablet)
+    - Test on various desktop browsers and screen sizes
+
+- [ ] 29. Final checkpoint - All features complete
+  - Ensure all tests pass, ask the user if questions arise.
+
+## Notes
+
+- Tasks marked with `*` are optional property-based tests that can be skipped for faster MVP
+- Each task references specific requirements for traceability
+- Checkpoints ensure incremental validation
+- Property tests validate universal correctness properties
+- Unit tests validate specific examples and edge cases
+- Backend uses Python 3.11+ with FastAPI
+- Frontend and extensions use TypeScript
+- All AWS services are configured for production use
