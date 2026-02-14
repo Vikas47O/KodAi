@@ -1,8 +1,8 @@
-# Implementation Plan: Kod-Guru Socratic Debugger
+# Implementation Plan: Nyx AI Socratic Debugger
 
 ## Overview
 
-This implementation plan breaks down the Kod-Guru platform into incremental, testable tasks. The platform will be built using Python (FastAPI) for the backend, TypeScript (React) for the frontend, and TypeScript for editor extensions.
+This implementation plan breaks down the Nyx AI platform into incremental, testable tasks. The platform will be built using Python (FastAPI) for the backend, TypeScript (React) for the frontend, and TypeScript for editor extensions.
 
 ## Tasks
 
@@ -16,7 +16,7 @@ This implementation plan breaks down the Kod-Guru platform into incremental, tes
 
 - [ ] 2. Implement core session management
   - [ ] 2.1 Create DynamoDB session table schema
-    - Define kod-guru-sessions table with TTL
+    - Define nyx-ai-sessions table with TTL
     - _Requirements: 5.1, 5.5_
   - [ ] 2.2 Implement SessionManager class (Python)
     - Write create_session, get_session, update_hint_stage, mark_complete methods
@@ -100,7 +100,7 @@ This implementation plan breaks down the Kod-Guru platform into incremental, tes
     - Implement \_build_problem_prompt
     - _Requirements: 14.1, 14.2, 14.4, 14.5, 14.6_
   - [ ] 9.2 Create DynamoDB practice problems table
-    - Define kod-guru-practice-problems table schema
+    - Define nyx-ai-practice-problems table schema
     - _Requirements: 14.1_
   - [ ]\* 9.3 Write property tests for Practice Problem Generator
     - **Property 47: Practice Problem Generation on Completion**
@@ -117,7 +117,7 @@ This implementation plan breaks down the Kod-Guru platform into incremental, tes
     - Implement \_build_plan_prompt
     - _Requirements: 15.2, 15.3, 15.4, 15.5, 15.8_
   - [ ] 10.2 Create DynamoDB learning plans table
-    - Define kod-guru-learning-plans table schema with GSI on user_id
+    - Define nyx-ai-learning-plans table schema with GSI on user_id
     - _Requirements: 15.2_
   - [ ]\* 10.3 Write property tests for Learning Plan Generator
     - **Property 53: Learning Plan Generation**
@@ -135,7 +135,7 @@ This implementation plan breaks down the Kod-Guru platform into incremental, tes
     - Implement get_user_stats method
     - _Requirements: 14.3, 15.6, 15.7_
   - [ ] 11.2 Create DynamoDB user progress table
-    - Define kod-guru-user-progress table schema
+    - Define nyx-ai-user-progress table schema
     - _Requirements: 14.3, 15.6_
   - [ ]\* 11.3 Write property tests for Progress Tracker
     - **Property 49: Practice Progress Tracking**
@@ -151,7 +151,7 @@ This implementation plan breaks down the Kod-Guru platform into incremental, tes
     - Implement send_review_reminder method
     - _Requirements: 16.1, 16.2, 16.3, 16.4, 16.5, 16.6, 16.7_
   - [ ] 12.2 Create DynamoDB weekly reviews table
-    - Define kod-guru-weekly-reviews table schema with GSI on user_id
+    - Define nyx-ai-weekly-reviews table schema with GSI on user_id
     - _Requirements: 16.1_
   - [ ]\* 12.3 Write property tests for Review Scheduler
     - **Property 60: Weekly Review Scheduling**
@@ -390,7 +390,7 @@ This implementation plan breaks down the Kod-Guru platform into incremental, tes
 - [ ] 24. Implement Kiro editor extension
   - [ ] 24.1 Create Kiro extension project (TypeScript)
     - Set up extension structure
-    - Register "Analyze with Kod-Guru" command
+    - Register "Analyze with Nyx AI" command
     - _Requirements: 11.1, 11.3_
   - [ ] 24.2 Implement code selection and analysis
     - Capture selected code from editor
@@ -418,7 +418,7 @@ This implementation plan breaks down the Kod-Guru platform into incremental, tes
 - [ ] 25. Implement VS Code extension
   - [ ] 25.1 Create VS Code extension project (TypeScript)
     - Set up extension structure
-    - Register "Analyze with Kod-Guru" command
+    - Register "Analyze with Nyx AI" command
     - _Requirements: 11.2, 11.3_
   - [ ] 25.2 Implement code selection and analysis
     - Capture selected code from editor
